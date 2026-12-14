@@ -1,0 +1,36 @@
+{
+  "name": "n-gon-re-gonned",
+  "productName": "N-Gon Re-Gonned",
+  "version": "1.0.0",
+  "description": "N-Gon Re-Gonned, a modded version of n-gon",
+  "main": "main.js",
+  "license": "GPL-3.0",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.regonned.ngon",
+    "productName": "N-Gon Re-Gonned",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!.git/**",
+      "!.vscode/**"
+    ],
+       "win": {
+      "target": "portable",
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "N-Gon Re-Gonned.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

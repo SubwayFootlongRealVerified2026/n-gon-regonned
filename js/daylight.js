@@ -45,6 +45,8 @@
 
     let cur = clone(P.sunrise)
     let targetName = "sunrise"
+    let chapterOpts = null   // set by story mode for one level: { scenery, hills, mapTint, blockTint }
+    let hillsOn = true
     let forced = null
     let enabled = SETTINGS.ENABLED
     const saved = { bg: null, map: null, block: null }
@@ -309,7 +311,7 @@
         if (scene.city) drawCity(c, tx)
 
         // distant hills, they shift a little as the camera moves
-        if (SETTINGS.HILLS) {
+        if (SETTINGS.HILLS && hillsOn) {
             hills(H * 0.68, H * 0.10, 1.3, mix(c.bot, c.map, c.hill * 0.55), -tx * 0.03)
             hills(H * 0.80, H * 0.09, 4.1, mix(c.bot, c.map, c.hill), -tx * 0.06)
         }
@@ -341,8 +343,13 @@
         if (!enabled) return
         if (SETTINGS.SKIP_LEVELS.includes(levelName)) { sky.style.display = "none"; return }
         sky.style.display = ""
+        const co = chapterOpts; chapterOpts = null
         targetName = timeFor()
-        scene = buildScene(levelName)
+        if (co && co.time && P[co.time]) targetName = co.time
+        hillsOn = !(co && co.hills === false)
+        scene = (co && co.scenery === false) ? { city: null, mountains: null, birds: [], alpha: 1 } : buildScene(levelName)
+        const mapTint = co && co.mapTint !== undefined ? co.mapTint : SETTINGS.MAP_TINT
+        const blockTint = co && co.blockTint !== undefined ? co.blockTint : SETTINGS.BLOCK_TINT
         const p = P[targetName]
         const isSight = typeof simulation !== "undefined" && simulation.draw && simulation.draw.isLineOfSight && simulation.draw.isLineOfSight()
 
@@ -354,9 +361,9 @@
         try {
             // only recolor what the level left at normal colors (a level with a special look keeps it)
             const map = toRGBA(color.map)
-            if (map && map[3] > 0.5) color.map = css(mix([map[0], map[1], map[2]], p.map, SETTINGS.MAP_TINT))
+            if (map && map[3] > 0.5) color.map = css(mix([map[0], map[1], map[2]], p.map, mapTint))
             const block = toRGBA(color.block)
-            if (block) color.block = css(mix([block[0], block[1], block[2]], p.block, SETTINGS.BLOCK_TINT), block[3])
+            if (block) color.block = css(mix([block[0], block[1], block[2]], p.block, blockTint), block[3])
         } catch (e) { console.warn("daylight.js: couldn't recolor the level", e) }
     }
 
@@ -391,7 +398,8 @@
             forced = name; targetName = name
             console.log("time of day set. It recolors the map on the next level, the sky changes now.")
         },
-        auto() { forced = null; targetName = timeFor() },
+        auto() { forced = null; chapterOpts = null; hillsOn = true; targetName = timeFor() },
+        chapter(name, opts) { chapterOpts = Object.assign({ time: name }, opts || {}) }, // used by story mode: the next level only
         preview(name, opts) { // a time of day with a full scene, used by the title page
             if (!P[name]) return
             forced = null; targetName = name

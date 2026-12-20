@@ -724,5 +724,6 @@
         },
     })
 
+    story.kit = { makeBoss, hover, bolt, dist, cloud, wisp }
     fixOrder()
 })()

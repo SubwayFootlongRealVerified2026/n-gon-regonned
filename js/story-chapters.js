@@ -373,7 +373,7 @@
                 story.layer(0, (W, H) => { ctx.fillStyle = "rgba(255,200,140,0.35)"; ctx.fillRect(0, H * 0.58, W, 2); const g = ctx.createLinearGradient(0, H * 0.6, 0, H * 0.8); g.addColorStop(0, "rgba(90,70,130,0.8)"); g.addColorStop(1, "rgba(40,30,80,0.9)"); ctx.fillStyle = g; ctx.fillRect(0, H * 0.6, W, H * 0.2) })
                 ship(story.view().cx + 300, story.view().top + story.view().H * 0.6, 1.1, S.frame)
             })
-            setTimeout(() => { if (level.levels[level.onLevel] === 'odysseyEnd') story.finish('to be continued') }, 6500)
+            setTimeout(() => { if (level.levels[level.onLevel] === 'odysseyEnd') story.finish(story.complete ? 'the end' : 'to be continued') }, 6500)
         },
     })
 })()

@@ -375,7 +375,7 @@
     //*********************************************************************
     story.finish = function (message = "to be continued") {
         story.stopDialogue()
-        story.card("to be continued", "", "", 6000)
+        story.card(message, "", "", 6000)
         level.trainingFadeOut() // the same fade the tutorial uses, then back to the title page
     }
 
